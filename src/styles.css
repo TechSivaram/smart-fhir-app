@@ -122,3 +122,37 @@ button { font: inherit; }
   .config-strip { display: grid; gap: 12px; }
   .footer-note { gap: 10px; flex-wrap: wrap; }
 }
+/* SMART patient selection and Patient resource viewer */
+.patient-search { display: flex; align-items: center; gap: 11px; background: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 9px 11px; margin: 18px 0 22px; color: #8290a0; }
+.patient-search input { flex: 1; min-width: 0; border: 0; outline: 0; color: #2b3a4d; font: inherit; font-size: 12px; background: transparent; }
+.patient-search input::placeholder { color: #9aa6b4; }
+.patient-list-heading { display: flex; justify-content: space-between; align-items: end; margin: 20px 0 10px; }
+.patient-list-heading h2 { margin: 0 0 4px; color: #2b3a4d; font: 700 15px 'Manrope', sans-serif; }
+.patient-list-heading p { margin: 0; color: #8290a0; font-size: 11px; }
+.patient-list { display: grid; gap: 8px; }
+.patient-list-item { width: 100%; display: flex; align-items: center; gap: 13px; padding: 13px 15px; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 11px; color: #2b3a4d; cursor: pointer; transition: border-color .15s, transform .15s; }
+.patient-list-item:hover { border-color: #9bb4d5; transform: translateY(-1px); }
+.patient-list-avatar, .patient-avatar { display: grid; place-items: center; flex: 0 0 auto; color: #416a9e; background: #edf3fb; border-radius: 50%; width: 39px; height: 39px; }
+.patient-list-main { display: grid; gap: 4px; min-width: 180px; }
+.patient-list-main strong { font-size: 12px; }
+.patient-list-main small { color: #8290a0; font-size: 10px; }
+.patient-list-meta { margin-left: auto; color: #8290a0; font-size: 10px; }
+.patient-list-chevron { color: #9aa6b4; transform: rotate(-90deg); }
+.patient-more { display: flex; justify-content: center; padding: 18px 0; }
+.patient-loading { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 150px; color: #64758a; font-size: 12px; }
+.patient-error { padding: 12px 14px; margin: 12px 0; color: #9f2929; background: #fff3f1; border: 1px solid #f2d0cb; border-radius: 9px; font-size: 12px; line-height: 1.5; }
+.patient-back { margin: 0 0 14px; }
+.patient-detail-panel { padding: 22px; background: #fff; border: 1px solid var(--line); border-radius: 13px; }
+.patient-detail-heading { display: flex; align-items: center; gap: 14px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.patient-detail-heading .patient-avatar { width: 52px; height: 52px; }
+.patient-detail-heading h2 { margin: 4px 0; color: #2b3a4d; font: 700 18px 'Manrope', sans-serif; }
+.patient-detail-heading p { margin: 0; color: #8290a0; font-size: 11px; }
+.patient-status { margin-left: auto; align-self: start; padding: 5px 9px; border-radius: 20px; font-size: 10px; white-space: nowrap; }
+.patient-status.active { color: #28724c; background: #eaf6ef; }
+.patient-status.inactive { color: #8b5a2b; background: #fbf0e4; }
+.patient-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 28px; padding-top: 20px; }
+.patient-facts > div { display: grid; gap: 6px; min-width: 0; }
+.patient-facts span { color: #8290a0; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+.patient-facts strong { display: flex; align-items: center; gap: 6px; color: #34465c; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.patient-empty { margin-top: 12px; }
+@media (max-width: 680px) { .patient-list-meta { display: none; } .patient-facts { grid-template-columns: 1fr; } .patient-detail-heading { align-items: flex-start; flex-wrap: wrap; } .patient-status { margin-left: auto; } .patient-search { flex-wrap: wrap; } .patient-search input { flex-basis: calc(100% - 40px); } }

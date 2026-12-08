@@ -6,7 +6,10 @@ React + Vite + TypeScript SMART App Launch 2.2 standalone authorization client f
 
 - SMART discovery from `{VITE_FHIR_BASE_URL}/.well-known/smart-configuration`
 - Standalone authorization-code flow using PKCE S256
-- Patient-context request using `launch/patient`
+- Standalone patient search using SMART `user/Patient.rs` permission
+- Searchable patient list with FHIR Bundle pagination
+- Selected Patient resource read and demographics view
+- EHR-initiated launch remains separate and uses the EHR-provided `launch` handle and patient context
 - Resource scopes for Patient, Observation and DiagnosticReport reads/searches
 - OAuth callback state validation and token exchange
 - Access token kept in `sessionStorage` for the current browser tab session
@@ -45,11 +48,11 @@ No client secret belongs in this browser application. Register this as a public 
 
 The app reads the authorization and token endpoint URLs from AroConnex SMART discovery. It requests:
 
-`scope=launch/patient patient/*.rs`
+`scope=user/Patient.rs`
 
-`aud` is the configured FHIR base URL. The authorization request uses `response_type=code`, `state`, `code_challenge`, and `code_challenge_method=S256`. It does not send an EHR `launch` parameter because this is standalone launch.
+`aud` is the configured FHIR base URL. The authorization request uses `response_type=code`, `state`, `code_challenge`, and `code_challenge_method=S256`. It does not send an EHR `launch` parameter because this is standalone launch. The user/Patient scope authorizes CareView to search and read Patient resources on behalf of the authenticated user; the app then displays the authorized patient list and reads the selected `Patient/{id}` resource. This is an app-side patient picker, not an authorization-server patient-context picker.
 
-The callback verifies `state`, sends the authorization code and original PKCE verifier to the discovered token endpoint, and stores the returned token response in `sessionStorage`. It does not yet call Patient/Observation/DiagnosticReport APIs or validate an optional OIDC ID token; those are separate follow-on implementation steps.
+The callback verifies `state`, sends the authorization code and original PKCE verifier to the discovered token endpoint, and stores the returned token response in `sessionStorage`. The callback routes to the patient list for standalone launch. If an EHR launch returned a patient context, it routes directly to that Patient resource.
 
 ## Required server behavior
 
@@ -57,7 +60,8 @@ The callback verifies `state`, sends the authorization code and original PKCE ve
 - TSCloak has the client registered as a public client with the exact redirect URI, authorization-code grant and PKCE S256.
 - The token endpoint accepts public-client requests without a client secret.
 - AroConnex discovery, TSCloak token endpoint and FHIR API CORS policies allow the app origin `http://localhost:5173`.
-- AroConnex validates the issued bearer token and enforces the granted scopes on FHIR requests.
+- AroConnex validates the issued bearer token and enforces `user/Patient.rs` for standalone Patient search/read and `patient/*.rs` for the EHR patient-context flow.
+- TSCloak must grant the requested `user/Patient.rs` scope to this public client and ensure the authenticated user is restricted to the Patient resources they are permitted to access.
 
 ## Validation
 

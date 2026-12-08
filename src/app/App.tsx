@@ -14,6 +14,7 @@ export default function App() {
       <Route element={<AppShell />}>
         <Route index element={<OverviewPage />} />
         <Route path="patient" element={<PatientPage />} />
+        <Route path="patient/:patientId" element={<PatientPage />} />
         <Route path="observations" element={<ObservationsPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="smart/callback" element={<CallbackPlaceholderPage />} />

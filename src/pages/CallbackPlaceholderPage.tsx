@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { KeyRound } from "lucide-react";
 import PageHeader from "../components/ui/PageHeader";
-import { completeAuthorizationCallback, type SmartTokenResponse } from "../services/smartAuthorizationService";
+import { completeAuthorizationCallback, getStoredLaunchContext, type SmartTokenResponse } from "../services/smartAuthorizationService";
 
 export default function CallbackPlaceholderPage() {
+  const navigate = useNavigate();
   const [status, setStatus] = useState<"processing" | "success" | "error">("processing");
   const [message, setMessage] = useState("Validating authorization response and exchanging the code.");
   const [token, setToken] = useState<SmartTokenResponse | null>(null);
@@ -15,8 +17,11 @@ export default function CallbackPlaceholderPage() {
         if (!active) return;
         setToken(result);
         setStatus("success");
-        setMessage("Authorization completed. The access token is stored for this browser tab session.");
+        setMessage("Authorization completed. Opening the patient workspace…");
+        const context = getStoredLaunchContext();
+        const target = context?.patientId ? `/patient/${encodeURIComponent(context.patientId)}` : "/patient";
         window.history.replaceState({}, document.title, window.location.pathname);
+        navigate(target, { replace: true });
       })
       .catch((error: unknown) => {
         if (!active) return;
@@ -24,7 +29,7 @@ export default function CallbackPlaceholderPage() {
         setMessage(error instanceof Error ? error.message : "SMART authorization callback failed.");
       });
     return () => { active = false; };
-  }, []);
+  }, [navigate]);
 
   return (
     <>
