@@ -118,7 +118,7 @@ function requireHttpUrl(value: string | undefined, field: string): string {
 export async function startStandaloneLaunch(): Promise<void> {
   await beginAuthorization({
     fhirBaseUrl: appConfig.fhirBaseUrl,
-    scope: "launch/patient openid patient/*.rs",
+    scope: "openid launch/patient user/Patient.rs patient/*.rs",
     launchMode: "standalone",
   });
 }
