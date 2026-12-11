@@ -156,3 +156,295 @@ button { font: inherit; }
 .patient-facts strong { display: flex; align-items: center; gap: 6px; color: #34465c; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
 .patient-empty { margin-top: 12px; }
 @media (max-width: 680px) { .patient-list-meta { display: none; } .patient-facts { grid-template-columns: 1fr; } .patient-detail-heading { align-items: flex-start; flex-wrap: wrap; } .patient-status { margin-left: auto; } .patient-search { flex-wrap: wrap; } .patient-search input { flex-basis: calc(100% - 40px); } }
+
+/* Standalone SMART session logout: use the same prominent action treatment as Check connection. */
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.button-logout {
+  min-height: 44px;
+  padding: 11px 18px;
+  color: #ffffff;
+  background: #2459a6;
+  border: 1px solid #2459a6;
+  border-radius: 9px;
+  box-shadow: 0 2px 5px rgba(26, 67, 125, .20);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.button-logout:hover:not(:disabled) {
+  color: #ffffff;
+  background: #194783;
+  border-color: #194783;
+  box-shadow: 0 4px 10px rgba(26, 67, 125, .25);
+  transform: translateY(-1px);
+}
+.button-logout:focus-visible {
+  outline: 3px solid rgba(52, 120, 220, .30);
+  outline-offset: 3px;
+}
+.button-logout:disabled {
+  color: #ffffff;
+  background: #6c86aa;
+  border-color: #6c86aa;
+  box-shadow: none;
+}
+
+/* Workspace layout and typography refinement */
+:root {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #142235;
+  --muted: #526174;
+  --line: #dce4ed;
+}
+html, body, #root { width: 100%; min-height: 100%; }
+body {
+  color: #142235;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+  text-rendering: geometricPrecision;
+}
+.main-area { min-width: 0; width: calc(100% - 248px); }
+.page-content {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 34px clamp(24px, 3vw, 52px) 42px;
+}
+.page-header { margin-bottom: 28px; }
+.page-header h1 { color: #122238; font-size: 30px; font-weight: 800; letter-spacing: -.55px; }
+.page-header p { color: #526174; font-size: 15px; font-weight: 500; line-height: 1.65; }
+.topbar { padding-left: clamp(24px, 3vw, 52px); padding-right: clamp(24px, 3vw, 52px); }
+.topbar-context { color: #46566a; font-size: 13px; font-weight: 600; }
+.topbar-right { color: #46566a; font-size: 13px; font-weight: 600; }
+.nav-link { color: #45566b; font-size: 14px; font-weight: 650; }
+.nav-link.active { color: #174fae; font-weight: 750; }
+.eyebrow, .nav-label { color: #64748b; font-size: 11px; font-weight: 800; }
+.patient-detail-panel {
+  width: 100%;
+  padding: clamp(22px, 2.2vw, 34px);
+  border-color: #d8e1eb;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(24, 42, 64, .045);
+}
+.patient-detail-heading { gap: 17px; padding-bottom: 24px; }
+.patient-detail-heading .patient-avatar { width: 58px; height: 58px; }
+.patient-detail-heading h2 { color: #14263c; font-size: 22px; font-weight: 800; }
+.patient-detail-heading p { color: #526174; font-size: 13px; font-weight: 500; }
+.patient-status { font-size: 12px; font-weight: 750; padding: 7px 11px; }
+.patient-facts { gap: 24px 40px; padding-top: 25px; }
+.patient-facts > div { gap: 8px; padding: 2px 0 13px; border-bottom: 1px solid #edf1f5; }
+.patient-facts span { color: #5c6d81; font-size: 11px; font-weight: 800; letter-spacing: .075em; }
+.patient-facts strong { color: #1d3048; font-size: 15px; font-weight: 700; line-height: 1.5; }
+.patient-back { font-size: 13px; font-weight: 700; padding: 11px 15px; }
+.patient-search { padding: 12px 14px; }
+.patient-search input { color: #1d3048; font-size: 15px; font-weight: 500; }
+.patient-list-heading h2 { color: #1d3048; font-size: 19px; font-weight: 800; }
+.patient-list-heading p, .patient-list-meta { color: #5c6d81; font-size: 13px; font-weight: 500; }
+.patient-list-main strong { color: #1d3048; font-size: 15px; font-weight: 750; }
+.patient-list-main small { color: #5c6d81; font-size: 12px; font-weight: 500; }
+.button { font-size: 13px; font-weight: 750; }
+
+@media (max-width: 850px) {
+  .main-area { width: calc(100% - 205px); }
+  .page-content { padding: 28px 24px 36px; }
+}
+@media (max-width: 640px) {
+  .main-area { width: 100%; }
+  .page-content { padding: 22px 16px 30px; }
+  .page-header h1 { font-size: 25px; }
+  .page-header p { font-size: 14px; }
+  .patient-detail-panel { padding: 19px 17px; }
+  .patient-detail-heading { gap: 12px; }
+  .patient-detail-heading h2 { font-size: 19px; }
+  .patient-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; }
+  .patient-facts strong { font-size: 14px; }
+}
+@media (max-width: 390px) {
+  .patient-facts { grid-template-columns: 1fr; }
+  .patient-status { margin-left: 0; }
+}
+
+
+/* Mobile navigation: retain the desktop sidebar, use a fixed bottom tab bar on phones. */
+.mobile-brand { display: none; }
+.mobile-bottom-nav { display: none; }
+@media (max-width: 640px) {
+  .app-shell { display: block; min-height: 100vh; padding-bottom: 78px; }
+  .sidebar { display: none !important; }
+  .mobile-bottom-nav {
+    position: fixed;
+    z-index: 1100;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    min-height: calc(68px + env(safe-area-inset-bottom));
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+    border-top: 1px solid #d9e2ed;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -5px 22px rgba(20, 38, 60, .10);
+    background: rgba(255,255,255,.98);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 4px;
+  }
+  .nav-link {
+    min-width: 0;
+    min-height: 52px;
+    padding: 6px 2px 5px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    white-space: normal;
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.15;
+    font-weight: 700;
+  }
+  .nav-link svg { width: 20px; height: 20px; flex: 0 0 auto; }
+  .nav-link span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .nav-link.active { background: #eaf1ff; color: #174fae; }
+  .main-area { width: 100%; min-height: 100vh; }
+  .topbar {
+    height: auto;
+    min-height: 0;
+    padding: 12px 16px 10px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "brand brand" "context action";
+    row-gap: 10px;
+    align-items: center;
+  }
+  .mobile-brand { grid-area: brand; display: flex; align-items: center; gap: 10px; }
+  .mobile-brand .brand-mark { width: 42px; height: 42px; border-radius: 12px; }
+  .mobile-brand strong { display: block; color: #14263c; font: 800 19px 'Manrope', sans-serif; letter-spacing: -.35px; }
+  .mobile-brand span { display: block; margin-top: 1px; color: #526174; font-size: 12px; font-weight: 500; }
+  .topbar-context { grid-area: context; font-size: 12px; }
+  .topbar-right { grid-area: action; justify-self: end; }
+  .button-logout { padding: 9px 11px; font-size: 12px; }
+  .page-content { padding: 22px 16px 34px; }
+}
+@media (max-width: 360px) {
+  .nav-link { font-size: 9px; }
+  .nav-link svg { width: 18px; height: 18px; }
+}
+
+/* System settings: stronger hierarchy, larger type, and higher-contrast values. */
+.server-heading { margin-top: 30px; margin-bottom: 16px; }
+.server-heading h2 { color: #14263c; font-size: 19px; font-weight: 800; line-height: 1.4; margin-bottom: 5px; }
+.server-heading p { color: #526174; font-size: 13px; font-weight: 500; line-height: 1.6; }
+.server-panel {
+  min-height: 76px;
+  padding: 17px 19px;
+  border-color: #d5dfeb;
+  border-radius: 13px;
+  box-shadow: 0 3px 12px rgba(24, 42, 64, .045);
+}
+.server-main { gap: 14px; }
+.server-icon { width: 42px; height: 42px; border-radius: 11px; }
+.server-info strong { color: #1b2d43; font-size: 14px; font-weight: 800; line-height: 1.45; }
+.server-info span { color: #43556c; font-size: 12px; font-weight: 600; line-height: 1.5; margin-top: 4px; }
+/* Make the server action read as a clear primary button, not a text link. */
+.server-panel .button {
+  min-height: 44px;
+  padding: 11px 18px;
+  color: #ffffff;
+  background: #2459a6;
+  border: 1px solid #2459a6;
+  border-radius: 9px;
+  box-shadow: 0 2px 5px rgba(26, 67, 125, .20);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.server-panel .button:hover:not(:disabled) {
+  color: #ffffff;
+  background: #194783;
+  border-color: #194783;
+  box-shadow: 0 4px 10px rgba(26, 67, 125, .25);
+  transform: translateY(-1px);
+}
+.server-panel .button:focus-visible {
+  outline: 3px solid rgba(52, 120, 220, .30);
+  outline-offset: 3px;
+}
+.server-panel .button:disabled {
+  color: #ffffff;
+  background: #6c86aa;
+  border-color: #6c86aa;
+  box-shadow: none;
+}
+.check-result { padding: 15px 17px; border: 1px solid transparent; border-radius: 11px; margin-top: 13px; font-size: 13px; line-height: 1.55; }
+.check-result.success { color: #145d43; background: #eaf7f0; border-color: #c8e8d7; }
+.check-result.failure { color: #8f3025; background: #fff0ed; border-color: #f1d0c9; }
+.check-result strong { font-size: 13px; font-weight: 800; }
+.check-result p { color: inherit; opacity: .92; font-size: 12px; font-weight: 500; line-height: 1.6; margin-top: 5px; }
+.config-strip.system-config-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 18px 26px;
+  margin-top: 18px;
+  padding: 17px 19px;
+  background: #edf2f7;
+  border: 1px solid #dce5ef;
+  border-radius: 12px;
+}
+.system-config-strip > div { gap: 7px; }
+.system-config-strip .config-label { color: #43556c; font-size: 11px; font-weight: 800; letter-spacing: .055em; }
+.system-config-strip code { color: #172b43; font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; font-weight: 650; line-height: 1.6; overflow-wrap: anywhere; }
+@media (max-width: 850px) {
+  .config-strip.system-config-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .server-heading { margin-top: 24px; margin-bottom: 13px; }
+  .server-heading h2 { font-size: 18px; }
+  .server-heading p { font-size: 13px; }
+  .server-panel { padding: 15px; }
+  .server-info strong { font-size: 14px; }
+  .server-info span { font-size: 12px; }
+  .server-panel .button { width: 100%; min-height: 44px; font-size: 14px; }
+  .check-result { padding: 14px; }
+  .check-result strong { font-size: 13px; }
+  .check-result p { font-size: 12px; }
+  .config-strip.system-config-strip { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 15px; }
+  .system-config-strip .config-label { font-size: 11px; }
+  .system-config-strip code { font-size: 12px; }
+}
+
+/* Clinical Overview readability: strengthen secondary text without changing layout. */
+.brand span { color: #526174; font-size: 12px; font-weight: 500; }
+.security-note { color: #43556c; font-size: 12px; font-weight: 600; }
+.version { color: #596a7e; font-size: 11px; font-weight: 500; }
+.welcome-kicker { color: #d5e6ff; font-size: 10px; }
+.welcome-copy p { color: #e2edfb; font-size: 13px; font-weight: 500; }
+.muted-inline { color: #e0ebfa; font-size: 12px; font-weight: 600; }
+.section-heading h2 { color: #1d3048; font-size: 17px; font-weight: 800; }
+.section-heading p { color: #526174; font-size: 13px; font-weight: 500; }
+.info-card-label { color: #526174; font-size: 11px; font-weight: 800; letter-spacing: .07em; }
+.info-card-value { color: #1d3048; font-size: 15px; font-weight: 800; }
+.info-card-detail { color: #526174; font-size: 12px; font-weight: 500; line-height: 1.5; }
+.config-strip { background: #edf2f7; border: 1px solid #dce5ef; border-radius: 12px; }
+.config-label { color: #43556c; font-size: 11px; font-weight: 800; letter-spacing: .055em; }
+.config-strip code { color: #172b43; font-size: 12px; font-weight: 650; line-height: 1.6; overflow-wrap: anywhere; }
+.footer-note { color: #526174; font-size: 12px; font-weight: 500; }
+.footer-note a { color: #174fae; font-size: 12px; font-weight: 750; }
+.nav-label { color: #526174; }
+.topbar-right { color: #43556c; }
+
+@media (max-width: 640px) {
+  .welcome-kicker { font-size: 10px; }
+  .welcome-copy p { font-size: 13px; }
+  .muted-inline { font-size: 12px; }
+  .section-heading h2 { font-size: 16px; }
+  .section-heading p { font-size: 12px; }
+  .info-card-label { font-size: 10px; }
+  .info-card-value { font-size: 14px; }
+  .info-card-detail { font-size: 12px; }
+  .config-strip code { font-size: 11px; }
+  .footer-note { font-size: 11px; }
+}

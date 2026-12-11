@@ -1,9 +1,15 @@
 import { appConfig } from "../config/appConfig";
 
 type SmartConfiguration = {
+  issuer?: string;
   authorization_endpoint?: string;
   token_endpoint?: string;
   code_challenge_methods_supported?: string[];
+};
+
+type OpenIdConfiguration = {
+  issuer?: string;
+  end_session_endpoint?: string;
 };
 
 export type SmartTokenResponse = {
@@ -20,7 +26,13 @@ export type SmartTokenResponse = {
 const STORAGE_KEY = "careview.smart.tokens";
 const TRANSACTION_KEY = "careview.smart.transaction";
 const CONTEXT_KEY = "careview.smart.launch-context";
+const LOGOUT_STATE_KEY = "careview.smart.logout-state";
+const SMART_SESSION_CHANGED_EVENT = "careview:smart-session-changed";
 let callbackInFlight: Promise<SmartTokenResponse> | null = null;
+
+function notifySmartSessionChanged(): void {
+  window.dispatchEvent(new Event(SMART_SESSION_CHANGED_EVENT));
+}
 
 function base64Url(bytes: Uint8Array): string {
   let binary = "";
@@ -220,6 +232,7 @@ async function completeAuthorizationCallbackCore(search: string): Promise<SmartT
     encounterId: payload.encounter,
   }));
   sessionStorage.removeItem(TRANSACTION_KEY);
+  notifySmartSessionChanged();
   return payload;
 }
 
@@ -239,8 +252,102 @@ export function getStoredLaunchContext(): {
   return raw ? JSON.parse(raw) : null;
 }
 
+/**
+ * Performs OpenID Connect RP-Initiated Logout for a standalone SMART session.
+ *
+ * The OIDC issuer is taken from SMART discovery when available; otherwise the
+ * authorization endpoint's origin is used (TSCloak is deployed at the issuer
+ * origin in this integration). The post-logout redirect URI must be registered
+ * at the OIDC provider.
+ */
+export async function logoutStandaloneSmartSession(): Promise<void> {
+  const tokens = getStoredSmartTokens();
+  const context = getStoredLaunchContext();
+
+  if (!tokens?.id_token) {
+    throw new Error(
+      "The ID token is unavailable. OIDC logout cannot be initiated; the session has not been silently cleared.",
+    );
+  }
+
+  const fhirBaseUrl = context?.fhirBaseUrl ?? appConfig.fhirBaseUrl;
+  const smart = await readSmartConfiguration(fhirBaseUrl);
+  const authorizationEndpoint = requireHttpUrl(
+    smart.authorization_endpoint,
+    "authorization_endpoint",
+  );
+
+  const issuer = smart.issuer
+    ? new URL(smart.issuer).toString().replace(/\/$/, "")
+    : new URL(authorizationEndpoint).origin;
+  const discoveryUrl = `${issuer}/.well-known/openid-configuration`;
+  const discoveryResponse = await fetch(discoveryUrl, {
+    headers: { Accept: "application/json" },
+  });
+
+  if (!discoveryResponse.ok) {
+    throw new Error(
+      `OpenID Connect discovery failed (HTTP ${discoveryResponse.status}) at ${discoveryUrl}.`,
+    );
+  }
+
+  const oidc = await discoveryResponse.json() as OpenIdConfiguration;
+  if (!oidc.end_session_endpoint) {
+    throw new Error(
+      "The OpenID Connect provider does not advertise end_session_endpoint. Configure RP-Initiated Logout in TSCloak.",
+    );
+  }
+  if (oidc.issuer && oidc.issuer.replace(/\/$/, "") !== issuer) {
+    throw new Error("The OIDC discovery issuer does not match the configured issuer.");
+  }
+
+  const endSessionEndpoint = requireHttpUrl(
+    oidc.end_session_endpoint,
+    "end_session_endpoint",
+  );
+  const postLogoutRedirectUri =
+    appConfig.postLogoutRedirectUri ?? new URL("/", appConfig.redirectUri).toString();
+  const logoutUrl = new URL(endSessionEndpoint);
+  logoutUrl.searchParams.set("id_token_hint", tokens.id_token);
+  logoutUrl.searchParams.set("post_logout_redirect_uri", postLogoutRedirectUri);
+  const logoutState = randomUrlSafe();
+  // Bind the post-logout redirect to this browser session. Only a matching
+  // state returned by TSCloak is allowed to clear the local SMART session.
+  sessionStorage.setItem(LOGOUT_STATE_KEY, logoutState);
+  logoutUrl.searchParams.set("state", logoutState);
+
+  // Do not clear the local SMART session before the provider's confirmation.
+  // If the user selects Cancel on TSCloak, they return to CareView and must
+  // retain the access token and launch context so FHIR requests keep working.
+  // Local session cleanup must happen only after the provider confirms logout.
+  window.location.assign(logoutUrl.toString());
+}
+
+/**
+ * Completes local logout only when TSCloak redirects back with the state
+ * generated for this logout attempt. A Cancel action must not return this
+ * success callback; it should leave the browser on TSCloak and preserve the
+ * CareView session.
+ */
+export function completeStandaloneLogoutFromRedirect(): boolean {
+  const returnedState = new URLSearchParams(window.location.search).get("state");
+  const expectedState = sessionStorage.getItem(LOGOUT_STATE_KEY);
+  if (!returnedState || !expectedState || returnedState !== expectedState) {
+    return false;
+  }
+
+  sessionStorage.removeItem(LOGOUT_STATE_KEY);
+  clearSmartSession();
+
+  // Remove the one-time state from the address bar and leave a clean app URL.
+  window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.hash}`);
+  return true;
+}
+
 export function clearSmartSession(): void {
   sessionStorage.removeItem(STORAGE_KEY);
   sessionStorage.removeItem(TRANSACTION_KEY);
   sessionStorage.removeItem(CONTEXT_KEY);
+  sessionStorage.removeItem(LOGOUT_STATE_KEY);
+  notifySmartSessionChanged();
 }

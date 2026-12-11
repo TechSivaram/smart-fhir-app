@@ -35,4 +35,16 @@ export const appConfig = {
     "VITE_FHIR_BASE_URL",
     import.meta.env.VITE_FHIR_BASE_URL,
   ),
+  // Use the exact application origin expected by the SMART app's
+  // registered post-logout redirect URI (without an added trailing slash).
+  postLogoutRedirectUri: import.meta.env.VITE_SMART_POST_LOGOUT_REDIRECT_URI
+    ? new URL(
+        readRequired(
+          "VITE_SMART_POST_LOGOUT_REDIRECT_URI",
+          import.meta.env.VITE_SMART_POST_LOGOUT_REDIRECT_URI,
+        ),
+      ).origin
+    : new URL(
+        readHttpUrl("VITE_SMART_REDIRECT_URI", import.meta.env.VITE_SMART_REDIRECT_URI),
+      ).origin,
 } as const;

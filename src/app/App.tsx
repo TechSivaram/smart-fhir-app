@@ -6,6 +6,7 @@ import ObservationsPage from "../pages/ObservationsPage";
 import ReportsPage from "../pages/ReportsPage";
 import CallbackPlaceholderPage from "../pages/CallbackPlaceholderPage";
 import LaunchPage from "../pages/LaunchPage";
+import SystemPage from "../pages/SystemPage";
 
 export default function App() {
   return (
@@ -17,6 +18,7 @@ export default function App() {
         <Route path="patient/:patientId" element={<PatientPage />} />
         <Route path="observations" element={<ObservationsPage />} />
         <Route path="reports" element={<ReportsPage />} />
+        <Route path="system" element={<SystemPage />} />
         <Route path="smart/callback" element={<CallbackPlaceholderPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
