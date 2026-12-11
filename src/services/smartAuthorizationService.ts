@@ -23,11 +23,11 @@ export type SmartTokenResponse = {
   refresh_token?: string;
 };
 
-const STORAGE_KEY = "careview.smart.tokens";
-const TRANSACTION_KEY = "careview.smart.transaction";
-const CONTEXT_KEY = "careview.smart.launch-context";
-const LOGOUT_STATE_KEY = "careview.smart.logout-state";
-const SMART_SESSION_CHANGED_EVENT = "careview:smart-session-changed";
+const STORAGE_KEY = "AroVista.smart.tokens";
+const TRANSACTION_KEY = "AroVista.smart.transaction";
+const CONTEXT_KEY = "AroVista.smart.launch-context";
+const LOGOUT_STATE_KEY = "AroVista.smart.logout-state";
+const SMART_SESSION_CHANGED_EVENT = "AroVista:smart-session-changed";
 let callbackInFlight: Promise<SmartTokenResponse> | null = null;
 
 function notifySmartSessionChanged(): void {
@@ -36,8 +36,13 @@ function notifySmartSessionChanged(): void {
 
 function base64Url(bytes: Uint8Array): string {
   let binary = "";
-  bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  bytes.forEach((byte) => {
+    binary += String.fromCharCode(byte);
+  });
+  return btoa(binary)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
 }
 
 function randomUrlSafe(bytes = 32): string {
@@ -47,7 +52,10 @@ function randomUrlSafe(bytes = 32): string {
 }
 
 async function sha256(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(value),
+  );
   return base64Url(new Uint8Array(digest));
 }
 
@@ -57,22 +65,34 @@ function smartConfigurationUrl(fhirBaseUrl: string): string {
 
 function normalizeFhirIssuer(value: string): string {
   const url = new URL(value);
-  if (url.protocol !== "https:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
+  if (
+    url.protocol !== "https:" &&
+    url.hostname !== "localhost" &&
+    url.hostname !== "127.0.0.1"
+  ) {
     throw new Error("The EHR FHIR issuer must use HTTPS outside localhost.");
   }
   if (url.search || url.hash || url.username || url.password) {
-    throw new Error("The EHR FHIR issuer must be a base URL without query, fragment, or credentials.");
+    throw new Error(
+      "The EHR FHIR issuer must be a base URL without query, fragment, or credentials.",
+    );
   }
   return url.toString().replace(/\/$/, "");
 }
 
-async function readSmartConfiguration(fhirBaseUrl: string): Promise<SmartConfiguration> {
+async function readSmartConfiguration(
+  fhirBaseUrl: string,
+): Promise<SmartConfiguration> {
   const discoveryUrl = smartConfigurationUrl(fhirBaseUrl);
-  const response = await fetch(discoveryUrl, { headers: { Accept: "application/json" } });
+  const response = await fetch(discoveryUrl, {
+    headers: { Accept: "application/json" },
+  });
   if (!response.ok) {
-    throw new Error(`SMART discovery failed (HTTP ${response.status}) at ${discoveryUrl}.`);
+    throw new Error(
+      `SMART discovery failed (HTTP ${response.status}) at ${discoveryUrl}.`,
+    );
   }
-  return await response.json() as SmartConfiguration;
+  return (await response.json()) as SmartConfiguration;
 }
 
 async function beginAuthorization(options: {
@@ -82,25 +102,33 @@ async function beginAuthorization(options: {
   launchMode: "standalone" | "ehr";
 }): Promise<void> {
   const smart = await readSmartConfiguration(options.fhirBaseUrl);
-  const authorizationEndpoint = requireHttpUrl(smart.authorization_endpoint, "authorization_endpoint");
+  const authorizationEndpoint = requireHttpUrl(
+    smart.authorization_endpoint,
+    "authorization_endpoint",
+  );
   const tokenEndpoint = requireHttpUrl(smart.token_endpoint, "token_endpoint");
   if (!smart.code_challenge_methods_supported?.includes("S256")) {
-    throw new Error("The SMART server does not advertise required PKCE S256 support.");
+    throw new Error(
+      "The SMART server does not advertise required PKCE S256 support.",
+    );
   }
 
   const state = randomUrlSafe();
   const verifier = randomUrlSafe(64);
   const challenge = await sha256(verifier);
-  sessionStorage.setItem(TRANSACTION_KEY, JSON.stringify({
-    state,
-    verifier,
-    redirectUri: appConfig.redirectUri,
-    tokenEndpoint,
-    fhirBaseUrl: options.fhirBaseUrl,
-    launchMode: options.launchMode,
-    launchHandle: options.launchHandle,
-    startedAt: Date.now(),
-  }));
+  sessionStorage.setItem(
+    TRANSACTION_KEY,
+    JSON.stringify({
+      state,
+      verifier,
+      redirectUri: appConfig.redirectUri,
+      tokenEndpoint,
+      fhirBaseUrl: options.fhirBaseUrl,
+      launchMode: options.launchMode,
+      launchHandle: options.launchHandle,
+      startedAt: Date.now(),
+    }),
+  );
 
   const authorizationUrl = new URL(authorizationEndpoint);
   const authorizationParams = new URLSearchParams({
@@ -113,7 +141,8 @@ async function beginAuthorization(options: {
     code_challenge: challenge,
     code_challenge_method: "S256",
   });
-  if (options.launchHandle) authorizationParams.set("launch", options.launchHandle);
+  if (options.launchHandle)
+    authorizationParams.set("launch", options.launchHandle);
   authorizationUrl.search = authorizationParams.toString();
   window.location.assign(authorizationUrl.toString());
 }
@@ -121,7 +150,11 @@ async function beginAuthorization(options: {
 function requireHttpUrl(value: string | undefined, field: string): string {
   if (!value) throw new Error(`SMART discovery response is missing ${field}.`);
   const url = new URL(value);
-  if (url.protocol !== "https:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
+  if (
+    url.protocol !== "https:" &&
+    url.hostname !== "localhost" &&
+    url.hostname !== "127.0.0.1"
+  ) {
     throw new Error(`${field} must use HTTPS outside localhost.`);
   }
   return url.toString();
@@ -136,11 +169,16 @@ export async function startStandaloneLaunch(): Promise<void> {
 }
 
 /** Starts an EHR-initiated SMART launch from /launch?iss=...&launch=... */
-export async function startEhrLaunch(iss: string, launchHandle: string): Promise<void> {
+export async function startEhrLaunch(
+  iss: string,
+  launchHandle: string,
+): Promise<void> {
   const fhirBaseUrl = normalizeFhirIssuer(iss);
   const trustedFhirBaseUrl = normalizeFhirIssuer(appConfig.fhirBaseUrl);
   if (fhirBaseUrl !== trustedFhirBaseUrl) {
-    throw new Error(`Untrusted FHIR issuer: ${fhirBaseUrl}. Configure this issuer before launching.`);
+    throw new Error(
+      `Untrusted FHIR issuer: ${fhirBaseUrl}. Configure this issuer before launching.`,
+    );
   }
   if (!launchHandle.trim() || launchHandle.length > 2048) {
     throw new Error("The EHR launch parameter is missing or invalid.");
@@ -161,7 +199,9 @@ export function completeAuthorizationCallback(
   return callbackInFlight;
 }
 
-async function completeAuthorizationCallbackCore(search: string): Promise<SmartTokenResponse> {
+async function completeAuthorizationCallbackCore(
+  search: string,
+): Promise<SmartTokenResponse> {
   const params = new URLSearchParams(search);
   const oauthError = params.get("error");
   if (oauthError) {
@@ -171,12 +211,16 @@ async function completeAuthorizationCallbackCore(search: string): Promise<SmartT
   const code = params.get("code");
   const returnedState = params.get("state");
   if (!code || !returnedState) {
-    throw new Error("The authorization response must contain both code and state.");
+    throw new Error(
+      "The authorization response must contain both code and state.",
+    );
   }
 
   const rawTransaction = sessionStorage.getItem(TRANSACTION_KEY);
   if (!rawTransaction) {
-    throw new Error("The SMART authorization transaction is missing or the browser session was cleared. Start again.");
+    throw new Error(
+      "The SMART authorization transaction is missing or the browser session was cleared. Start again.",
+    );
   }
 
   const transaction = JSON.parse(rawTransaction) as {
@@ -196,12 +240,17 @@ async function completeAuthorizationCallbackCore(search: string): Promise<SmartT
   }
   if (returnedState !== transaction.state) {
     sessionStorage.removeItem(TRANSACTION_KEY);
-    throw new Error("SMART state validation failed. The authorization response was rejected.");
+    throw new Error(
+      "SMART state validation failed. The authorization response was rejected.",
+    );
   }
 
   const tokenResponse = await fetch(transaction.tokenEndpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      Accept: "application/json",
+    },
     body: new URLSearchParams({
       grant_type: "authorization_code",
       code,
@@ -211,26 +260,37 @@ async function completeAuthorizationCallbackCore(search: string): Promise<SmartT
     }),
   });
 
-  const payload = await tokenResponse.json().catch(() => ({})) as SmartTokenResponse & {
+  const payload = (await tokenResponse
+    .json()
+    .catch(() => ({}))) as SmartTokenResponse & {
     error?: string;
     error_description?: string;
   };
 
   if (!tokenResponse.ok) {
-    throw new Error(payload.error_description || payload.error || `Token exchange failed (HTTP ${tokenResponse.status}).`);
+    throw new Error(
+      payload.error_description ||
+        payload.error ||
+        `Token exchange failed (HTTP ${tokenResponse.status}).`,
+    );
   }
   if (!payload.access_token || payload.token_type?.toLowerCase() !== "bearer") {
-    throw new Error("The token endpoint response did not contain a valid Bearer access token.");
+    throw new Error(
+      "The token endpoint response did not contain a valid Bearer access token.",
+    );
   }
 
   sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-  sessionStorage.setItem(CONTEXT_KEY, JSON.stringify({
-    fhirBaseUrl: transaction.fhirBaseUrl ?? appConfig.fhirBaseUrl,
-    launchMode: transaction.launchMode ?? "standalone",
-    launchHandle: transaction.launchHandle,
-    patientId: payload.patient,
-    encounterId: payload.encounter,
-  }));
+  sessionStorage.setItem(
+    CONTEXT_KEY,
+    JSON.stringify({
+      fhirBaseUrl: transaction.fhirBaseUrl ?? appConfig.fhirBaseUrl,
+      launchMode: transaction.launchMode ?? "standalone",
+      launchHandle: transaction.launchHandle,
+      patientId: payload.patient,
+      encounterId: payload.encounter,
+    }),
+  );
   sessionStorage.removeItem(TRANSACTION_KEY);
   notifySmartSessionChanged();
   return payload;
@@ -238,7 +298,7 @@ async function completeAuthorizationCallbackCore(search: string): Promise<SmartT
 
 export function getStoredSmartTokens(): SmartTokenResponse | null {
   const raw = sessionStorage.getItem(STORAGE_KEY);
-  return raw ? JSON.parse(raw) as SmartTokenResponse : null;
+  return raw ? (JSON.parse(raw) as SmartTokenResponse) : null;
 }
 
 export function getStoredLaunchContext(): {
@@ -291,14 +351,16 @@ export async function logoutStandaloneSmartSession(): Promise<void> {
     );
   }
 
-  const oidc = await discoveryResponse.json() as OpenIdConfiguration;
+  const oidc = (await discoveryResponse.json()) as OpenIdConfiguration;
   if (!oidc.end_session_endpoint) {
     throw new Error(
       "The OpenID Connect provider does not advertise end_session_endpoint. Configure RP-Initiated Logout in TSCloak.",
     );
   }
   if (oidc.issuer && oidc.issuer.replace(/\/$/, "") !== issuer) {
-    throw new Error("The OIDC discovery issuer does not match the configured issuer.");
+    throw new Error(
+      "The OIDC discovery issuer does not match the configured issuer.",
+    );
   }
 
   const endSessionEndpoint = requireHttpUrl(
@@ -306,7 +368,8 @@ export async function logoutStandaloneSmartSession(): Promise<void> {
     "end_session_endpoint",
   );
   const postLogoutRedirectUri =
-    appConfig.postLogoutRedirectUri ?? new URL("/", appConfig.redirectUri).toString();
+    appConfig.postLogoutRedirectUri ??
+    new URL("/", appConfig.redirectUri).toString();
   const logoutUrl = new URL(endSessionEndpoint);
   logoutUrl.searchParams.set("id_token_hint", tokens.id_token);
   logoutUrl.searchParams.set("post_logout_redirect_uri", postLogoutRedirectUri);
@@ -317,7 +380,7 @@ export async function logoutStandaloneSmartSession(): Promise<void> {
   logoutUrl.searchParams.set("state", logoutState);
 
   // Do not clear the local SMART session before the provider's confirmation.
-  // If the user selects Cancel on TSCloak, they return to CareView and must
+  // If the user selects Cancel on TSCloak, they return to AroVista and must
   // retain the access token and launch context so FHIR requests keep working.
   // Local session cleanup must happen only after the provider confirms logout.
   window.location.assign(logoutUrl.toString());
@@ -327,10 +390,12 @@ export async function logoutStandaloneSmartSession(): Promise<void> {
  * Completes local logout only when TSCloak redirects back with the state
  * generated for this logout attempt. A Cancel action must not return this
  * success callback; it should leave the browser on TSCloak and preserve the
- * CareView session.
+ * AroVista session.
  */
 export function completeStandaloneLogoutFromRedirect(): boolean {
-  const returnedState = new URLSearchParams(window.location.search).get("state");
+  const returnedState = new URLSearchParams(window.location.search).get(
+    "state",
+  );
   const expectedState = sessionStorage.getItem(LOGOUT_STATE_KEY);
   if (!returnedState || !expectedState || returnedState !== expectedState) {
     return false;
@@ -340,7 +405,11 @@ export function completeStandaloneLogoutFromRedirect(): boolean {
   clearSmartSession();
 
   // Remove the one-time state from the address bar and leave a clean app URL.
-  window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.hash}`);
+  window.history.replaceState(
+    {},
+    document.title,
+    `${window.location.pathname}${window.location.hash}`,
+  );
   return true;
 }
 

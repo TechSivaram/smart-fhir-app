@@ -1,4 +1,4 @@
-# CareView — SMART on FHIR application
+# AroVista — SMART on FHIR application
 
 React + Vite + TypeScript SMART App Launch 2.2 standalone authorization client for AroConnex FHIR R4.
 
@@ -50,7 +50,7 @@ The app reads the authorization and token endpoint URLs from AroConnex SMART dis
 
 `scope=user/Patient.rs`
 
-`aud` is the configured FHIR base URL. The authorization request uses `response_type=code`, `state`, `code_challenge`, and `code_challenge_method=S256`. It does not send an EHR `launch` parameter because this is standalone launch. The user/Patient scope authorizes CareView to search and read Patient resources on behalf of the authenticated user; the app then displays the authorized patient list and reads the selected `Patient/{id}` resource. This is an app-side patient picker, not an authorization-server patient-context picker.
+`aud` is the configured FHIR base URL. The authorization request uses `response_type=code`, `state`, `code_challenge`, and `code_challenge_method=S256`. It does not send an EHR `launch` parameter because this is standalone launch. The user/Patient scope authorizes AroVista to search and read Patient resources on behalf of the authenticated user; the app then displays the authorized patient list and reads the selected `Patient/{id}` resource. This is an app-side patient picker, not an authorization-server patient-context picker.
 
 The callback verifies `state`, sends the authorization code and original PKCE verifier to the discovered token endpoint, and stores the returned token response in `sessionStorage`. The callback routes to the patient list for standalone launch. If an EHR launch returned a patient context, it routes directly to that Patient resource.
 
@@ -69,7 +69,6 @@ The callback verifies `state`, sends the authorization code and original PKCE ve
 npm run typecheck
 npm run build
 ```
-
 
 ### EHR launch OIDC scope note
 
